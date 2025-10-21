@@ -15,6 +15,12 @@ This n8n workflow automates email bounce and invalid address detection using Gma
 
 ---
 
+![Bounced Email Example](./bounced%20back.JPG)
+
+The image above illustrates an example of a bounced email notification captured by the workflow.
+
+---
+
 ## Workflow Overview
 
 1. **Trigger**  
