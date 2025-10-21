@@ -1,0 +1,463 @@
+{
+  "name": "Automate Email Bounce & Invalid Detection with Gmail, Google Sheets Only",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "bff28463-72c1-415a-aac0-8d19808addcf",
+      "name": "When clicking ‘Execute workflow’",
+      "type": "n8n-nodes-base.manualTrigger",
+      "position": [
+        512,
+        704
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "functionCode": "// Input: items array (from Gmail node output)\n// Output: one item per failed email address\n\nreturn items\n  .map(item => {\n    const snippet = item.json.snippet || \"\";\n    const match = snippet.match(/wasn't delivered to\\s+([\\w.-]+@[\\w.-]+\\.\\w+)/i);\n    if (match) {\n      return {\n        json: {\n          failedEmail: match[1],\n          subject: item.json.Subject || \"\",\n          id: item.json.id,\n          snippet: snippet\n        }\n      };\n    }\n    return null;\n  })\n  .filter(item => item !== null);\n"
+      },
+      "id": "3b5dabd0-e0ad-4b27-86d3-fc326edc2842",
+      "name": "Parse Bounced Email Addresses",
+      "type": "n8n-nodes-base.function",
+      "position": [
+        1152,
+        592
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o",
+          "mode": "list",
+          "cachedResultName": "Automation - 82 Million USA - Public Contacts PART 1 (15k leads) ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "bde866db-a655-4cb3-bba1-81dbda49e09c",
+      "name": "Fetch All Email Contacts",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        960,
+        848
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vctypal2ZUcyd0d2",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o",
+          "mode": "list",
+          "cachedResultName": "Automation - 82 Million USA - Public Contacts PART 1 (15k leads) ",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1HYjWiFgjkGbzjSA84hWlMkqs2mTz9eAS6ZxZuwTYQ5o/edit#gid=0"
+        },
+        "columnToMatchOn": "Name",
+        "valueToMatchOn": "={{ $json.Name }}",
+        "fieldsUi": {
+          "values": [
+            {
+              "column": "Status",
+              "fieldValue": "={{ $json.Status }}"
+            },
+            {
+              "column": "Last Updated",
+              "fieldValue": "={{ $json[\"Last Updated\"]}}"
+            },
+            {
+              "column": "Return Status Time:",
+              "fieldValue": "={{ $now.setZone('Asia/Karachi').format('yyyy-MM-dd HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ac79fbd2-381e-4de2-b5e2-e7502752978d",
+      "name": "Write Status Back to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1824,
+        768
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vctypal2ZUcyd0d2",
+          "name": "Google Sheets account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "triggerTimes": {
+          "item": [
+            {
+              "hour": 19
+            }
+          ]
+        }
+      },
+      "id": "7f7c1971-5591-4f6c-a3dd-06c3e3e20bb6",
+      "name": "Daily 7PM Report Trigger",
+      "type": "n8n-nodes-base.cron",
+      "position": [
+        960,
+        1408
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "1-4TaBE0cOTO1iwrrah5y822s8KXrWWkxFmJYiGCfWx4",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-4TaBE0cOTO1iwrrah5y822s8KXrWWkxFmJYiGCfWx4/edit?usp=drivesdk",
+          "cachedResultName": "Fraud Email"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gid=0",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1-4TaBE0cOTO1iwrrah5y822s8KXrWWkxFmJYiGCfWx4/edit#gid=0",
+          "cachedResultName": "Sheet1"
+        },
+        "options": {}
+      },
+      "id": "36ffd609-d7c2-461f-82c1-c7303f3e5f46",
+      "name": "Read Updated Sheet Data",
+      "type": "n8n-nodes-base.googleSheets",
+      "position": [
+        1264,
+        1408
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "vctypal2ZUcyd0d2",
+          "name": "Google Sheets account 5"
+        }
+      },
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "channel": "#email-cleanup",
+        "text": "=📢 *Daily Bounce Cleanup Report*  \n📧 Invalid Marked: {{$json[\"Invalid emails\"]}}  \n📭 No Action Marked: {{$json[\"No activity\"]}}  \n✅ Keep your lists healthy 💪\n",
+        "otherOptions": {},
+        "attachments": []
+      },
+      "id": "4ad00c44-5e60-452a-b4ab-89cc23b38c7c",
+      "name": "Send Slack Daily Summary",
+      "type": "n8n-nodes-base.slack",
+      "position": [
+        1776,
+        1408
+      ],
+      "typeVersion": 1,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "returnAll": true,
+        "filters": {
+          "sender": "mailer-daemon@googlemail.com"
+        }
+      },
+      "id": "c3984c6c-4861-46fe-8b6b-68bf842f3fa4",
+      "name": "Fetch Bounce Notifications",
+      "type": "n8n-nodes-base.gmail",
+      "position": [
+        768,
+        592
+      ],
+      "webhookId": "c4ef7681-fe33-4c55-952d-db9916b6ee6e",
+      "typeVersion": 2.1,
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "Mnoln6XSbA4aPBJ0",
+          "name": "Gmail account 10"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Get all Gmail messages\nconst emails = items.map(item => item.json);\n\n// Sort by internalDate (descending → newest first)\nemails.sort((a, b) => Number(b.internalDate) - Number(a.internalDate));\n\n// Slice the top 5 messages\nconst latestFive = emails.slice(0, 5);\n\n// Return each of the top 5 as separate items\nreturn latestFive.map(email => ({ json: email }));\n"
+      },
+      "id": "ca28e3bf-d30f-4e54-affc-5b36be6b928e",
+      "name": "Get Latest 5 Bounces",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        960,
+        592
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {},
+      "id": "a7f0f64f-1af0-4ad9-814d-49a1cff65699",
+      "name": "Combine Bounce & Contact Data",
+      "type": "n8n-nodes-base.merge",
+      "position": [
+        1392,
+        768
+      ],
+      "typeVersion": 3.2
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Separate bounce reports and contact rows\nconst failedEmails = items\n  .filter(i => i.json.failedEmail)\n  .map(i => i.json.failedEmail);\n\nconst contacts = items.filter(i => i.json.Email);\n\n// Current timestamp\nconst now = new Date().toISOString();\n\n// Update contacts based on whether they appear in failedEmails\nconst updatedContacts = contacts.map(item => {\n  const email = item.json.Email;\n  const isFailed = failedEmails.includes(email);\n\n  return {\n    json: {\n      row_number: item.json.row_number,\n      Name: item.json.Name,\n      Email: email,\n      Status: isFailed ? \"Not Found\" : \"Not Sent\",\n      \"Last Updated\": now\n    }\n  };\n});\n\nreturn updatedContacts;\n"
+      },
+      "id": "84ff56ce-1a6f-472f-b4ab-bf50705d87f9",
+      "name": "Match & Update Contact Status",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1600,
+        768
+      ],
+      "typeVersion": 2
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract all contact rows\nconst contacts = items.map(item => item.json);\n\n// Count based on status\nlet invalidCount = 0;\nlet noActivityCount = 0;\n\nfor (const contact of contacts) {\n  const status = (contact.Status || \"\").toLowerCase();\n  if (status === \"not found\") invalidCount++;\n  if (status === \"not sent\") noActivityCount++;\n}\n\n// Return clean summary as one item\nreturn [\n  {\n    json: {\n      \"Invalid emails\": invalidCount,\n      \"No activity\": noActivityCount\n    }\n  }\n];\n"
+      },
+      "id": "d020cba9-9eaa-406c-9bc6-d6d3c20ba1db",
+      "name": "Calculate Summary Statistics",
+      "type": "n8n-nodes-base.code",
+      "position": [
+        1504,
+        1408
+      ],
+      "typeVersion": 2,
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## 📊 DAILY REPORTING WORKFLOW\n\n**Purpose:** Sends daily summary to Slack at 7 PM\n\n**Flow:**\n1. Cron trigger fires daily at 19:00 (7 PM)\n2. Read all data from Google Sheet\n3. Calculate statistics:\n   - Count \"Not Found\" status (invalid emails)\n   - Count \"Not Sent\" status (no activity)\n4. Format and send summary to Slack channel\n\n**Slack Channel:** #email-cleanup",
+        "height": 317,
+        "width": 446
+      },
+      "id": "1615d0f0-4afd-4da2-bb0d-9bd41db897cc",
+      "name": "Sticky Note 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        304,
+        1328
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## ⏰ DAILY SCHEDULE\n\n**What it does:**\nAutomatically triggers daily report\n\n**Schedule:**\nEvery day at 19:00 (7 PM)\n\n**Triggers:** Daily summary workflow to send Slack notification",
+        "height": 300,
+        "width": 237
+      },
+      "id": "a89cbaf1-3665-4e51-97a6-29d55123ce1f",
+      "name": "Sticky Note 11",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        848,
+        1664
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 📖 READ SHEET\n\n**What it does:**\nFetches current data from sheet for reporting\n\n**Reads:**\nAll rows with current status values\n\n**Purpose:**\nProvide data for statistics calculation",
+        "height": 300,
+        "width": 237
+      },
+      "id": "b653e1c7-0247-4d6f-a732-eec9050795ce",
+      "name": "Sticky Note 12",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1152,
+        1664
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 🧮 CALCULATE STATS\n\n**What it does:**\nCounts contacts by status:\n\n- **Invalid emails:** Count of \"Not Found\" status\n- **No activity:** Count of \"Not Sent\" status\n\n**Output:**\nSingle item with formatted statistics",
+        "height": 332,
+        "width": 237
+      },
+      "id": "350dc62c-4f26-4b8d-8914-9821b38b3fb5",
+      "name": "Sticky Note 13",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1456,
+        1664
+      ],
+      "typeVersion": 1
+    },
+    {
+      "parameters": {
+        "content": "## 💬 SEND TO SLACK\n\n**What it does:**\nPosts formatted summary to Slack\n\n**Channel:** #email-cleanup\n\n**Message Includes:**\n- 📧 Invalid email count\n- 📭 No activity count\n- Timestamp of report",
+        "height": 316,
+        "width": 237
+      },
+      "id": "f2fd8aa0-3e40-4df0-85fa-3a22e5f019d5",
+      "name": "Sticky Note 14",
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1744,
+        1664
+      ],
+      "typeVersion": 1
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Get Latest 5 Bounces": {
+      "main": [
+        [
+          {
+            "node": "Parse Bounced Email Addresses",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Updated Sheet Data": {
+      "main": [
+        [
+          {
+            "node": "Calculate Summary Statistics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily 7PM Report Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Updated Sheet Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch All Email Contacts": {
+      "main": [
+        [
+          {
+            "node": "Combine Bounce & Contact Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Fetch Bounce Notifications": {
+      "main": [
+        [
+          {
+            "node": "Get Latest 5 Bounces",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculate Summary Statistics": {
+      "main": [
+        [
+          {
+            "node": "Send Slack Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Combine Bounce & Contact Data": {
+      "main": [
+        [
+          {
+            "node": "Match & Update Contact Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match & Update Contact Status": {
+      "main": [
+        [
+          {
+            "node": "Write Status Back to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Bounced Email Addresses": {
+      "main": [
+        [
+          {
+            "node": "Combine Bounce & Contact Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch Bounce Notifications",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Fetch All Email Contacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "bc69e219-5b25-4672-bf41-60e202f4963f",
+  "meta": {
+    "templateId": "9465",
+    "instanceId": "4787e16baf9d41dae264233e4b91254cc39d23061268e8df03160fcf94a05f72"
+  },
+  "id": "cF2Lu8cUg9rwKpSS",
+  "tags": []
+}
